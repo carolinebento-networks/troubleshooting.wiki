@@ -14,7 +14,7 @@ Aqui você encontra guias, dicas e soluções para problemas comuns de redes, si
 ---
 
 ## 🌐 Rede
-- 🟢 [Conectividade](link_para_página)
+- 🟢 [Conectividade](https://github.com/carolinebento-networks/troubleshooting/wiki/%F0%9F%8C%90-Conectividade)
 - 🔵 [Configuração de IP](link_para_página)
 - 🔴 [Problemas de DNS](link_para_página)
 
