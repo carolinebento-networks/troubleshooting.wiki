@@ -22,7 +22,7 @@ Aqui você encontra guias, dicas e soluções para problemas comuns de redes, si
 
 ## 💻 Sistemas Operacionais
 - 🖥️ [Windows](https://github.com/carolinebento-networks/troubleshooting/wiki/%F0%9F%96%A5%EF%B8%8F-Windows)
-- 🐧 [Linux](link_para_página)
+- 🐧 [Linux](https://github.com/carolinebento-networks/troubleshooting/wiki/%F0%9F%93%98Linux)
 
 
 ---
