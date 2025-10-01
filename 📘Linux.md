@@ -2,7 +2,7 @@
 ## 1. Introdução
 
 Esta documentação técnica aborda os principais aspectos do troubleshooting em ambiente Linux, com foco em identificação, análise e resolução de falhas comuns em sistemas operacionais baseados em Linux.
-Há uma distinção em comandos a depender da distribuição Linux que está utilizado. Nessa documentação será abordado comandos levando em consideração essas distinções de forma básica, mas essencial. Necessário verificar a distribuição 
+Há uma distinção em comandos a depender da distribuição Linux que está utilizado. Nessa documentação será abordado comandos levando em consideração essas distinções de forma básica, mas essencial. Necessário verificar a distribuição para realizar o troubleshooting de forma correta e eficiente.
 
 ---
 
@@ -17,10 +17,10 @@ O processo de troubleshooting deve seguir uma abordagem sistemática para garant
    - Verificar sintomas: lentidão, falhas de serviço, erros de boot, etc.
 
 2. **Reprodução do Problema**  
-   - Tentar reproduzir o erro em um ambiente controlado.
+   - Tentar reproduzir o erro em um ambiente controlado, certificando que não irá comprometer o servidor.
 
 3. **Coleta de Dados**  
-   - Analisar logs, uso de recursos, configurações e estado dos serviços.
+   - Analisar logs, uso de recursos, configurações e estado dos serviços. Deve ser realizado com cautela e atenção.
 
 4. **Análise e Diagnóstico**  
    - Identificar a causa raiz com base nos dados coletados.
@@ -29,10 +29,10 @@ O processo de troubleshooting deve seguir uma abordagem sistemática para garant
    - Implementar correções (ajustes de configuração, reinício de serviços, atualizações, etc.).
 
 6. **Verificação e Monitoramento**  
-   - Confirmar que o problema foi resolvido e monitorar o sistema.
+   - Confirmar que o problema foi resolvido e monitorar o sistema por alguns minutos para garantir solução.
 
 7. **Documentação**  
-   - Registrar o problema, causas e solução para futuras referências.
+   - Registrar o problema, causas e solução para futuras referências, principalmente se o problema for atípico.
 
 ---
 
@@ -52,7 +52,7 @@ O processo de troubleshooting deve seguir uma abordagem sistemática para garant
 
 ### 3.2. Análise de Logs
 
-Os logs são fundamentais para diagnóstico. Localizações comuns:
+Os logs são fundamentais para diagnóstico. Localizações comuns (confirmar se estão nesse caminho):
 
 - `/var/log/syslog` – Log geral do sistema (Debian/Ubuntu).
 - `/var/log/messages` – Mensagens do sistema (RHEL/CentOS).
@@ -60,6 +60,7 @@ Os logs são fundamentais para diagnóstico. Localizações comuns:
 - `/var/log/secure` – Autenticação (RHEL/CentOS).
 - `/var/log/dmesg` – Mensagens do kernel (também acessível via `dmesg`).
 - `journalctl` – Interface do `systemd` para logs (sistema moderno).
+
 
 **Exemplos:**
 
@@ -74,6 +75,7 @@ journalctl --since "24 hours ago" | grep -i "error\|fail\|critical"
 journalctl -u ssh.service
 
 ````
+Observação: O comando grep serve para localizar termos específicos, facilitando a busca de algum log específico.
 
 ## 4. Problemas Comuns e Soluções
 
@@ -97,11 +99,10 @@ Causas comuns:
 
 Soluções: 
 
-    Matar processos problemáticos com kill <PID> ou killall <nome>.
-    Aumentar swap ou memória física.
-    Otimizar aplicações ou agendar tarefas pesadas para horários de menor carga.
+    Matar processos problemáticos com kill <PID> ou killall <nome>. Verificar quais processos estão em andamento que são importantes para o funcionamento do sistema.
+    Aumentar swap (extensão da memória RAM movida pelo kernel para liberar a memória RAM para processos ativos) ou memória RAM. 
+    Otimizar aplicações ou agendar tarefas pesadas para horários de menor carga através do cron (também utilizado para rodar scripts em horários determinados)
      
-
  
 ### 4.2. Falha de Boot 
 
@@ -111,7 +112,10 @@ Diagnóstico:
 
     Verificar mensagens do dmesg ou logs do boot.
     Usar modo de recuperação (recovery mode) ou live USB.
-     
+    Em ambientes virtualizados, verificar funcionamento da VM no hypervisor.
+
+Observação: Se possível, garantir o backup antes de qualquer outra alteração que possa influenciar na quebra ou perda de dados. 
+
 
 Causas comuns: 
 
@@ -144,6 +148,7 @@ Diagnóstico:
 systemctl status <nome-servico>
 journalctl -u <nome-servico>
 ````
+Através dos logs, conseguirá ver qual o erro exato que está impedindo a inicialização do sistema e, assim, corrigir diretamente no arquivo, instalar dependências ou alterar permissões.
 
 Causas comuns: 
 
@@ -162,9 +167,18 @@ sudo systemctl restart <servico>
 # Habilitar no boot
 sudo systemctl enable <servico>
 
+# Reler as configurações sem parar o serviço
+sudo systemctl reload <serviço>
+
 # Verificar portas ocupadas
-sudo netstat -tulnp | grep :80
-sudo ss -tulnp | grep :80
+sudo netstat -tulnp | grep :80 (porta que está analisando)
+sudo ss -tulnp | grep :80 (porta que está analisando)
+````
+Para utilizar o *netstat*, é necessário instalar a distribuíção:
+
+````
+sudo apt install net-tools -y
+
 ````
 
 ### 4.4. Problemas de Rede 
@@ -201,7 +215,9 @@ sudo ip addr add 192.168.1.100/24 dev eth0
 # Reiniciar serviço de rede
 sudo systemctl restart NetworkManager
 # ou
-sudo systemctl restart networking
+sudo systemctl restart networking.service
+# ou (Ubuntu)
+sudo netplan apply
 ````
 
 ## 4. Problemas Comuns e Soluções
@@ -215,7 +231,8 @@ sudo systemctl restart networking
 ````
 top
 htop
-iostat -x 1
+iostat -x 1 # monitorar estatísticas de CPU e I/O de discos com estatísticas estendidas (-x) a cada 1s (1). Alterar conforme necessidade
+
 ````
 
 Causas comuns: 
