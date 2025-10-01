@@ -2,6 +2,7 @@
 ## 1. Introdução
 
 Esta documentação técnica aborda os principais aspectos do troubleshooting em ambiente Linux, com foco em identificação, análise e resolução de falhas comuns em sistemas operacionais baseados em Linux.
+Há uma distinção em comandos a depender da distribuição Linux que está utilizado. Nessa documentação será abordado comandos levando em consideração essas distinções de forma básica, mas essencial. Necessário verificar a distribuição 
 
 ---
 
